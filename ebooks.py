@@ -462,6 +462,19 @@ def main():
                     print('Already replied to this mention.')
                     break
 
+            # Skip old mentions; throttle moderately old ones.
+            if not replied:
+                created_at = mention.status.created_at
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=timezone.utc)
+                mention_age = datetime.now(timezone.utc) - created_at
+                if mention_age > timedelta(hours=4):
+                    print('Mention is too old, skipping reply.')
+                    replied = True
+                elif mention_age > timedelta(hours=1) and random.choice(range(2)) != 0:
+                    print('Mention is a bit old, skipping reply this time.')
+                    replied = True
+
             if awake and not replied:
                 print('Generating reply...\n')
 
