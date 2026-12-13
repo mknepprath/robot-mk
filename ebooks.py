@@ -475,6 +475,16 @@ def main():
                     print('Mention is a bit old, skipping reply this time.')
                     replied = True
 
+            # Prefer continuing quiet threads over interjecting in busy ones.
+            if not replied:
+                replies_count = getattr(mention.status, 'replies_count', 0) or 0
+                if (
+                    (replies_count >= 2 and random.choice(range(4)) != 0)
+                    or (replies_count == 1 and random.choice(range(2)) != 0)
+                ):
+                    print(f'Mention has {replies_count} replies, reducing chance of responding.')
+                    replied = True
+
             if awake and not replied:
                 print('Generating reply...\n')
 
